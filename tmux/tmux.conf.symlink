@@ -46,5 +46,8 @@ set -g mouse on
 # don't rename windows automatically
 set-option -g allow-rename off
 
+# close gaps in window numbers when a window is closed or moved
+set -g renumber-windows on
+
 # send tmux copies to the macOS clipboard
 set -s copy-command "pbcopy"
