@@ -1,9 +1,27 @@
-set -g default-terminal 'screen-256color'
+set -g default-terminal 'tmux-256color'
 
-set -g history-limit 10000
+set -g history-limit 50000
 
-set -g status-fg green
-set -g status-bg black
+# look: task names on windows and pane borders, orange = window rang the bell
+set -g status-style 'bg=#16181d,fg=#8d93a0'
+set -g status-left ' #S  '
+set -g status-left-length 20
+set -g status-right '%H:%M '
+set -g window-status-format ' #I #W '
+set -g window-status-current-format ' #I #W#{?window_zoomed_flag, [zoom],} '
+set -g window-status-current-style 'fg=#6cb6ff,bold'
+set -g window-status-bell-style 'bg=#ffb454,fg=#16181d,bold'
+set -g pane-border-status top
+set -g pane-border-format ' #{pane_title} '
+set -g pane-border-style 'fg=#3a3f4b'
+set -g pane-active-border-style 'fg=#6cb6ff'
+
+# name windows after the Claude task, without its status icon
+set -g automatic-rename-format '#{?#{==:#{pane_current_command},claude},#{=24:#{s/^(✳|⠂|⠐) //:pane_title}},#{pane_current_command}}'
+
+# C-a f: pick a Claude pane by title. C-a g: popup shell in the current folder
+bind f choose-tree -Z -f '#{==:#{pane_current_command},claude}' -F '#{?pane_format,#{pane_title}  (#{b:pane_current_path}),#{?window_format,#W,#S}}'
+bind g display-popup -E -w 80% -h 70% -d '#{pane_current_path}'
 
 # remap prefix from 'C-b' to 'C-a'
 unbind C-b
@@ -27,3 +45,6 @@ set -g mouse on
 
 # don't rename windows automatically
 set-option -g allow-rename off
+
+# send tmux copies to the macOS clipboard
+set -s copy-command "pbcopy"
