@@ -7,12 +7,13 @@ set -g status-style 'bg=#16181d,fg=#8d93a0'
 set -g status-left ' #S  '
 set -g status-left-length 20
 set -g status-right '%H:%M '
-set -g window-status-format ' #I #W '
-set -g window-status-current-format ' #I #W#{?window_zoomed_flag, [zoom],} '
+# purple = a pane there has a waiting note (C-a u), unless the bell rang
+set -g window-status-format '#{?#{&&:#{!:#{window_bell_flag}},#{P:#{?@wait,1,}}},#[fg=#c792ea],} #I #W#{P:#{?@wait, zz,}} '
+set -g window-status-current-format '#{?#{P:#{?@wait,1,}},#[fg=#c792ea],} #I #W#{P:#{?@wait, zz,}}#{?window_zoomed_flag, [zoom],} '
 set -g window-status-current-style 'fg=#6cb6ff,bold'
 set -g window-status-bell-style 'bg=#ffb454,fg=#16181d,bold'
 set -g pane-border-status top
-set -g pane-border-format ' #{pane_title} '
+set -g pane-border-format ' #{pane_title}#{?@wait,#[fg=#c792ea] | waiting: #{@wait},} '
 set -g pane-border-style 'fg=#3a3f4b'
 set -g pane-active-border-style 'fg=#6cb6ff'
 
@@ -20,8 +21,11 @@ set -g pane-active-border-style 'fg=#6cb6ff'
 set -g automatic-rename-format '#{?#{==:#{pane_current_command},claude},#{=24:#{s/^(✳|⠂|⠐) //:pane_title}},#{pane_current_command}}'
 
 # C-a f: pick a Claude pane by title. C-a g: popup shell in the current folder
-bind f choose-tree -Z -f '#{==:#{pane_current_command},claude}' -F '#{?pane_format,#{pane_title}  (#{b:pane_current_path}),#{?window_format,#W,#S}}'
+bind f choose-tree -Z -f '#{==:#{pane_current_command},claude}' -F '#{?pane_format,#{pane_title}  (#{b:pane_current_path})#{?@wait, | waiting: #{@wait},},#{?window_format,#W#{P:#{?@wait, | waiting: #{@wait},}},#S}}'
 bind g display-popup -E -w 80% -h 70% -d '#{pane_current_path}'
+
+# C-a u ("until"): note what this pane is waiting for (shows zz on the tab), empty clears it
+bind u command-prompt -I '#{@wait}' -p 'waiting for (empty clears):' 'set -p @wait "%%%"'
 
 # remap prefix from 'C-b' to 'C-a'
 unbind C-b
