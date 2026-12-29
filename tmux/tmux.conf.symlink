@@ -8,7 +8,8 @@ set -g status-left ' #S  '
 set -g status-left-length 20
 set -g status-right '%H:%M '
 # purple = a pane there has a waiting note (C-a u), unless the bell rang
-set -g window-status-format '#{?#{&&:#{!:#{window_bell_flag}},#{P:#{?@wait,1,}}},#[fg=#c792ea],} #I #W#{P:#{?@wait, zz,}} '
+# all panes waiting = the tab shrinks to "3 zz" until opened, cleared or the bell rings
+set -g window-status-format '#{?#{||:#{window_bell_flag},#{P:#{?@wait,,1}}},#{?#{&&:#{!:#{window_bell_flag}},#{P:#{?@wait,1,}}},#[fg=#c792ea],} #I #W#{P:#{?@wait, zz,}} ,#[fg=#c792ea] #I zz }'
 set -g window-status-current-format '#{?#{P:#{?@wait,1,}},#[fg=#c792ea],} #I #W#{P:#{?@wait, zz,}}#{?window_zoomed_flag, [zoom],} '
 set -g window-status-current-style 'fg=#6cb6ff,bold'
 set -g window-status-bell-style 'bg=#ffb454,fg=#16181d,bold'
@@ -25,7 +26,10 @@ bind f choose-tree -Z -f '#{==:#{pane_current_command},claude}' -F '#{?pane_form
 bind g display-popup -E -w 80% -h 70% -d '#{pane_current_path}'
 
 # C-a u ("until"): note what this pane is waiting for (shows zz on the tab), empty clears it
-bind u command-prompt -I '#{@wait}' -p 'waiting for (empty clears):' 'set -p @wait "%%%"'
+bind u command-prompt -I '#{@wait}' -p 'waiting for (empty clears):' 'set -p @wait "%%%" ; set -pF @wait_since "#{client_activity}"'
+
+# C-a b ("blocked on"): only the waiting panes, with how long each has waited
+bind b choose-tree -Z -f '#{@wait}' -F '#{?pane_format,#{t/r:@wait_since} | #{@wait} | #{pane_title},#{?window_format,#{P:#{?@wait,#{t/r:@wait_since} | #{@wait} | ,}}#W,#S}}'
 
 # remap prefix from 'C-b' to 'C-a'
 unbind C-b
