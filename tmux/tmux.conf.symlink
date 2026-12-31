@@ -27,7 +27,11 @@ bind f choose-tree -Z -f '#{==:#{pane_current_command},claude}' -F '#{?pane_form
 bind g display-popup -E -w 80% -h 70% -d '#{pane_current_path}'
 
 # C-a u ("until"): note what this pane is waiting for (shows zz on the tab), empty clears it
-bind u command-prompt -I '#{@wait}' -p 'waiting for (empty clears):' 'set -p @wait "%%%" ; set -pF @wait_since "#{client_activity}"'
+# it also saves all notes to a file per tmux server start, so a reboot does not lose or overwrite them
+bind u {
+  command-prompt -I '#{@wait}' -p 'waiting for (empty clears):' 'set -p @wait "%%%" ; set -pF @wait_since "#{client_activity}"'
+  run-shell -b "mkdir -p ~/.local/state/tmux && tmux list-panes -a -f '##{@wait}' -F '##{t:@wait_since} | ##{@wait} | ##{pane_title} | ##{pane_current_path}' > ~/.local/state/tmux/waiting-#{start_time}.txt"
+}
 
 # C-a b ("blocked on"): only the waiting panes, with how long each has waited
 bind b choose-tree -Z -f '#{@wait}' -F '#{?pane_format,#{t/r:@wait_since} | #{@wait} | #{pane_title},#{?window_format,#{P:#{?@wait,#{t/r:@wait_since} | #{@wait} | ,}}#W,#S}}'
